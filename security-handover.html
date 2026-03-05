@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Handover - Occurrence Book</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #1a365d;
+    --primary-light: #2b6cb0;
+    --accent: #e53e3e;
+    --bg: #f7fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #2d3748;
+    --text-light: #718096;
+    --success: #38a169;
+    --warning: #d69e2e;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  header .subtitle { font-size: 0.8rem; opacity: 0.8; }
+  #clock { font-size: 0.9rem; font-family: monospace; opacity: 0.9; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 1rem; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--primary);
+    margin-bottom: 1rem;
+  }
+
+  .tab {
+    padding: 0.6rem 1.2rem;
+    background: var(--border);
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-light);
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Forms */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .card h2 {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    color: var(--primary);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 0.25rem; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  input, select, textarea {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 2px rgba(43,108,176,0.15);
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  .btn {
+    padding: 0.55rem 1.2rem;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn:hover { opacity: 0.85; }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-danger { background: var(--accent); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-warning { background: var(--warning); color: #fff; }
+
+  .btn-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+  }
+
+  /* Entry list */
+  .entry {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    background: var(--card);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    align-items: start;
+  }
+
+  .entry .meta {
+    font-size: 0.78rem;
+    color: var(--text-light);
+  }
+
+  .entry .officer { font-weight: 600; }
+  .entry .desc { margin-top: 0.25rem; font-size: 0.9rem; }
+
+  .status-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .status-open { background: #fed7d7; color: #c53030; }
+  .status-closed { background: #c6f6d5; color: #276749; }
+
+  .entry-actions {
+    display: flex;
+    gap: 0.3rem;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .btn-sm {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+    border-radius: 3px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-light);
+    font-style: italic;
+  }
+
+  /* Report section */
+  .report-controls {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .stat .num { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+  .stat .lbl { font-size: 0.7rem; color: var(--text-light); text-transform: uppercase; }
+
+  .filter-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 150px;
+  }
+
+  /* Offline indicator */
+  .offline-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    background: var(--success);
+    color: #fff;
+    border-radius: 12px;
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .entry { grid-template-columns: 1fr; }
+    .entry-actions { flex-direction: row; }
+    .report-controls { flex-direction: column; align-items: stretch; }
+    header { text-align: center; justify-content: center; }
+  }
+
+  /* Print styles for PDF */
+  @media print {
+    body { background: #fff; }
+    header, .tabs, .tab-content:not(.printing), .btn, .filter-row { display: none !important; }
+    .tab-content.printing { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Security Occurrence Book</h1>
+    <div class="subtitle">Digital Handover Log <span class="offline-badge">OFFLINE READY</span></div>
+  </div>
+  <div id="clock"></div>
+</header>
+
+<div class="container">
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Total Entries</div></div>
+    <div class="stat"><div class="num" id="statToday">0</div><div class="lbl">Today</div></div>
+    <div class="stat"><div class="num" id="statOpen">0</div><div class="lbl">Open</div></div>
+    <div class="stat"><div class="num" id="statClosed">0</div><div class="lbl">Closed</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="new">New Entry</button>
+    <button class="tab" data-tab="log">View Log</button>
+    <button class="tab" data-tab="reports">Reports / PDF</button>
+  </div>
+
+  <!-- Tab: New Entry -->
+  <div class="tab-content active" id="tab-new">
+    <div class="card">
+      <h2>Log New Occurrence</h2>
+      <form id="entryForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="entryDate">Date</label>
+            <input type="date" id="entryDate" required>
+          </div>
+          <div class="form-group">
+            <label for="entryTime">Time</label>
+            <input type="time" id="entryTime" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="officerName">Officer Name</label>
+            <input type="text" id="officerName" placeholder="e.g. J. Smith" required>
+          </div>
+          <div class="form-group">
+            <label for="entryStatus">Status</label>
+            <select id="entryStatus">
+              <option value="open">Open</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group full">
+            <label for="entryDesc">Description</label>
+            <textarea id="entryDesc" placeholder="Describe the occurrence, observation, or handover note..." required></textarea>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Save Entry</button>
+          <button type="reset" class="btn btn-warning">Clear</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tab: View Log -->
+  <div class="tab-content" id="tab-log">
+    <div class="filter-row">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search entries...">
+      <select id="filterStatus">
+        <option value="all">All Status</option>
+        <option value="open">Open</option>
+        <option value="closed">Closed</option>
+      </select>
+      <input type="date" id="filterDate">
+      <button class="btn btn-primary btn-sm" onclick="clearFilters()">Clear</button>
+    </div>
+    <div id="entryList"></div>
+  </div>
+
+  <!-- Tab: Reports -->
+  <div class="tab-content" id="tab-reports">
+    <div class="card">
+      <h2>Daily Shift Report</h2>
+      <div class="report-controls">
+        <div class="form-group">
+          <label for="reportDate">Select Date</label>
+          <input type="date" id="reportDate">
+        </div>
+        <button class="btn btn-primary" onclick="downloadDailyPDF()">Download Daily PDF</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Custom Date Range Report</h2>
+      <div class="report-controls">
+        <div class="form-group">
+          <label for="rangeStart">From</label>
+          <input type="date" id="rangeStart">
+        </div>
+        <div class="form-group">
+          <label for="rangeEnd">To</label>
+          <input type="date" id="rangeEnd">
+        </div>
+        <button class="btn btn-primary" onclick="downloadRangePDF()">Download Range PDF</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Data Management</h2>
+      <div class="btn-row">
+        <button class="btn btn-success" onclick="exportJSON()">Export Data (JSON)</button>
+        <button class="btn btn-warning" onclick="document.getElementById('importFile').click()">Import Data (JSON)</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+        <button class="btn btn-danger" onclick="clearAllData()">Clear All Data</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- jsPDF via CDN with offline fallback -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'security_occurrence_book';
+
+  // ---- Data Layer ----
+  function getEntries() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch { return []; }
+  }
+
+  function saveEntries(entries) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  }
+
+  function addEntry(entry) {
+    const entries = getEntries();
+    entry.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    entries.unshift(entry);
+    saveEntries(entries);
+    return entry;
+  }
+
+  function deleteEntry(id) {
+    saveEntries(getEntries().filter(e => e.id !== id));
+  }
+
+  function toggleStatus(id) {
+    const entries = getEntries();
+    const entry = entries.find(e => e.id === id);
+    if (entry) entry.status = entry.status === 'open' ? 'closed' : 'open';
+    saveEntries(entries);
+  }
+
+  // ---- Clock ----
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent = now.toLocaleString('en-GB', {
+      weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // ---- Tabs ----
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+      if (tab.dataset.tab === 'log') renderEntries();
+    });
+  });
+
+  // ---- Form ----
+  function setDefaults() {
+    const now = new Date();
+    document.getElementById('entryDate').value = now.toISOString().slice(0, 10);
+    document.getElementById('entryTime').value = now.toTimeString().slice(0, 5);
+    document.getElementById('reportDate').value = now.toISOString().slice(0, 10);
+    document.getElementById('rangeStart').value = now.toISOString().slice(0, 10);
+    document.getElementById('rangeEnd').value = now.toISOString().slice(0, 10);
+
+    // Remember last officer name
+    const lastOfficer = localStorage.getItem('last_officer');
+    if (lastOfficer) document.getElementById('officerName').value = lastOfficer;
+  }
+
+  document.getElementById('entryForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const entry = {
+      date: document.getElementById('entryDate').value,
+      time: document.getElementById('entryTime').value,
+      officer: document.getElementById('officerName').value.trim(),
+      description: document.getElementById('entryDesc').value.trim(),
+      status: document.getElementById('entryStatus').value
+    };
+
+    addEntry(entry);
+    localStorage.setItem('last_officer', entry.officer);
+    this.reset();
+    setDefaults();
+    updateStats();
+    showNotification('Entry saved successfully');
+  });
+
+  // ---- Render Entries ----
+  function renderEntries() {
+    const list = document.getElementById('entryList');
+    let entries = getEntries();
+
+    // Apply filters
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const statusFilter = document.getElementById('filterStatus').value;
+    const dateFilter = document.getElementById('filterDate').value;
+
+    if (search) {
+      entries = entries.filter(e =>
+        e.officer.toLowerCase().includes(search) ||
+        e.description.toLowerCase().includes(search)
+      );
+    }
+    if (statusFilter !== 'all') {
+      entries = entries.filter(e => e.status === statusFilter);
+    }
+    if (dateFilter) {
+      entries = entries.filter(e => e.date === dateFilter);
+    }
+
+    if (entries.length === 0) {
+      list.innerHTML = '<div class="empty-state">No entries found.</div>';
+      return;
+    }
+
+    list.innerHTML = entries.map(e => `
+      <div class="entry">
+        <div>
+          <div class="meta">
+            <strong>${escapeHtml(e.date)}</strong> at <strong>${escapeHtml(e.time)}</strong>
+            &mdash; <span class="officer">${escapeHtml(e.officer)}</span>
+            <span class="status-badge status-${e.status}">${e.status}</span>
+          </div>
+          <div class="desc">${escapeHtml(e.description)}</div>
+        </div>
+        <div class="entry-actions">
+          <button class="btn btn-sm ${e.status === 'open' ? 'btn-success' : 'btn-warning'}"
+                  onclick="window._toggleStatus('${e.id}')">
+            ${e.status === 'open' ? 'Close' : 'Reopen'}
+          </button>
+          <button class="btn btn-sm btn-danger" onclick="window._deleteEntry('${e.id}')">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Expose actions to inline handlers
+  window._toggleStatus = function(id) { toggleStatus(id); renderEntries(); updateStats(); };
+  window._deleteEntry = function(id) {
+    if (confirm('Delete this entry? This cannot be undone.')) {
+      deleteEntry(id);
+      renderEntries();
+      updateStats();
+    }
+  };
+
+  // Filters
+  document.getElementById('searchInput').addEventListener('input', renderEntries);
+  document.getElementById('filterStatus').addEventListener('change', renderEntries);
+  document.getElementById('filterDate').addEventListener('change', renderEntries);
+
+  window.clearFilters = function() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('filterStatus').value = 'all';
+    document.getElementById('filterDate').value = '';
+    renderEntries();
+  };
+
+  // ---- Stats ----
+  function updateStats() {
+    const entries = getEntries();
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById('statTotal').textContent = entries.length;
+    document.getElementById('statToday').textContent = entries.filter(e => e.date === today).length;
+    document.getElementById('statOpen').textContent = entries.filter(e => e.status === 'open').length;
+    document.getElementById('statClosed').textContent = entries.filter(e => e.status === 'closed').length;
+  }
+
+  // ---- PDF Generation ----
+  function getEntriesForDate(date) {
+    return getEntries().filter(e => e.date === date).sort((a, b) => a.time.localeCompare(b.time));
+  }
+
+  function getEntriesInRange(start, end) {
+    return getEntries().filter(e => e.date >= start && e.date <= end).sort((a, b) =>
+      a.date === b.date ? a.time.localeCompare(b.time) : a.date.localeCompare(b.date)
+    );
+  }
+
+  function generatePDF(entries, title, subtitle) {
+    if (typeof window.jspdf === 'undefined') {
+      alert('PDF library not loaded. Please ensure you have an internet connection on first load, or use the JSON export instead.');
+      return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p', 'mm', 'a4');
+    const pageW = 210;
+    const margin = 15;
+    const contentW = pageW - margin * 2;
+    let y = margin;
+
+    function addHeader() {
+      doc.setFillColor(26, 54, 93);
+      doc.rect(0, 0, pageW, 28, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(16);
+      doc.setFont(undefined, 'bold');
+      doc.text('SECURITY OCCURRENCE BOOK', margin, 12);
+      doc.setFontSize(9);
+      doc.setFont(undefined, 'normal');
+      doc.text(title, margin, 18);
+      doc.text(subtitle, margin, 23);
+      doc.setTextColor(0, 0, 0);
+      y = 35;
+    }
+
+    function addFooter(pageNum) {
+      doc.setFontSize(7);
+      doc.setTextColor(150);
+      doc.text('Generated: ' + new Date().toLocaleString('en-GB'), margin, 290);
+      doc.text('Page ' + pageNum, pageW - margin, 290, { align: 'right' });
+      doc.text('CONFIDENTIAL - Security Occurrence Book', pageW / 2, 290, { align: 'center' });
+      doc.setTextColor(0);
+    }
+
+    function checkPage() {
+      if (y > 270) {
+        addFooter(doc.getNumberOfPages());
+        doc.addPage();
+        addHeader();
+      }
+    }
+
+    addHeader();
+
+    if (entries.length === 0) {
+      doc.setFontSize(11);
+      doc.text('No entries found for the selected period.', margin, y);
+      addFooter(1);
+      return doc;
+    }
+
+    // Summary stats
+    const openCount = entries.filter(e => e.status === 'open').length;
+    const closedCount = entries.filter(e => e.status === 'closed').length;
+    doc.setFontSize(9);
+    doc.setFont(undefined, 'bold');
+    doc.text(`Total Entries: ${entries.length}    |    Open: ${openCount}    |    Closed: ${closedCount}`, margin, y);
+    y += 8;
+
+    // Table header
+    doc.setFillColor(237, 242, 247);
+    doc.rect(margin, y - 4, contentW, 7, 'F');
+    doc.setFontSize(7.5);
+    doc.setFont(undefined, 'bold');
+    doc.text('#', margin + 1, y);
+    doc.text('Date', margin + 8, y);
+    doc.text('Time', margin + 30, y);
+    doc.text('Officer', margin + 48, y);
+    doc.text('Status', margin + 80, y);
+    doc.text('Description', margin + 97, y);
+    y += 6;
+
+    // Entries
+    doc.setFont(undefined, 'normal');
+    doc.setFontSize(7.5);
+
+    entries.forEach((e, i) => {
+      checkPage();
+
+      // Wrap description text
+      const descLines = doc.splitTextToSize(e.description, contentW - 97);
+      const rowH = Math.max(5, descLines.length * 3.5 + 1.5);
+
+      if (i % 2 === 0) {
+        doc.setFillColor(248, 250, 252);
+        doc.rect(margin, y - 3.5, contentW, rowH, 'F');
+      }
+
+      doc.text(String(i + 1), margin + 1, y);
+      doc.text(e.date, margin + 8, y);
+      doc.text(e.time, margin + 30, y);
+      doc.text(e.officer, margin + 48, y);
+
+      // Status with color
+      if (e.status === 'open') {
+        doc.setTextColor(197, 48, 48);
+      } else {
+        doc.setTextColor(39, 103, 73);
+      }
+      doc.text(e.status.toUpperCase(), margin + 80, y);
+      doc.setTextColor(0);
+
+      doc.text(descLines, margin + 97, y);
+      y += rowH;
+    });
+
+    addFooter(doc.getNumberOfPages());
+    return doc;
+  }
+
+  window.downloadDailyPDF = function() {
+    const date = document.getElementById('reportDate').value;
+    if (!date) { alert('Please select a date.'); return; }
+    const entries = getEntriesForDate(date);
+    const doc = generatePDF(entries, 'Daily Shift Report', 'Date: ' + date);
+    if (doc) doc.save('security-report-' + date + '.pdf');
+  };
+
+  window.downloadRangePDF = function() {
+    const start = document.getElementById('rangeStart').value;
+    const end = document.getElementById('rangeEnd').value;
+    if (!start || !end) { alert('Please select both start and end dates.'); return; }
+    if (start > end) { alert('Start date must be before end date.'); return; }
+    const entries = getEntriesInRange(start, end);
+    const doc = generatePDF(entries, 'Date Range Report', 'Period: ' + start + ' to ' + end);
+    if (doc) doc.save('security-report-' + start + '-to-' + end + '.pdf');
+  };
+
+  // ---- Export / Import ----
+  window.exportJSON = function() {
+    const data = JSON.stringify(getEntries(), null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'security-data-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  window.importJSON = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (!Array.isArray(imported)) throw new Error('Invalid format');
+        const existing = getEntries();
+        const existingIds = new Set(existing.map(x => x.id));
+        let added = 0;
+        imported.forEach(entry => {
+          if (!existingIds.has(entry.id)) {
+            existing.push(entry);
+            added++;
+          }
+        });
+        saveEntries(existing);
+        updateStats();
+        renderEntries();
+        showNotification(added + ' new entries imported (' + (imported.length - added) + ' duplicates skipped)');
+      } catch (err) {
+        alert('Failed to import: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  };
+
+  window.clearAllData = function() {
+    if (confirm('Are you sure you want to delete ALL entries? This cannot be undone.\n\nConsider exporting your data first.')) {
+      if (confirm('This is your last chance. Delete everything?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        updateStats();
+        renderEntries();
+        showNotification('All data cleared');
+      }
+    }
+  };
+
+  // ---- Notification ----
+  function showNotification(msg) {
+    const el = document.createElement('div');
+    el.textContent = msg;
+    Object.assign(el.style, {
+      position: 'fixed', bottom: '1rem', right: '1rem',
+      background: '#1a365d', color: '#fff', padding: '0.75rem 1.25rem',
+      borderRadius: '6px', fontSize: '0.85rem', fontWeight: '600',
+      zIndex: '9999', opacity: '0', transition: 'opacity 0.3s',
+      boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+    });
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.style.opacity = '1');
+    setTimeout(() => {
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 300);
+    }, 2500);
+  }
+
+  // ---- Utility ----
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // ---- Init ----
+  setDefaults();
+  updateStats();
+})();
+</script>
+</body>
+</html>
